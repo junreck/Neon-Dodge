@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Arcade App</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E👾%3C/text%3E%3C/svg%3E" />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- App Desktop Window Shell wrapper -->
+    <div id="window-shell" class="window-shell">
+      <!-- Window Titlebar -->
+      <header class="window-titlebar">
+        <div class="titlebar-left">
+          <span class="app-icon">👾</span>
+          <span class="app-title">Neon Arcade Desktop</span>
+        </div>
+        <div class="titlebar-right">
+          <button id="win-min" class="win-btn" type="button" title="Minimize">&minus;</button>
+          <button id="win-max" class="win-btn" type="button" title="Maximize">&#9634;</button>
+          <button id="win-close" class="win-btn win-btn-close" type="button" title="Close">&times;</button>
+        </div>
+      </header>
+
+      <!-- App Viewport Area -->
+      <div class="window-viewport">
+        
+        <!-- 1. Login Screen (Initially Visible) -->
+        <section id="login-screen" class="login-screen" aria-label="Neon Arcade Login">
+          <div class="login-box">
+            <span class="approved">Security Gate</span>
+            <h1 class="neon-title-small">Access Portal</h1>
+            <p class="tagline">Sign in to your premium neon gaming dashboard.</p>
+            
+            <form id="login-form">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required placeholder="Enter username" autocomplete="username" />
+              </div>
+              <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="Enter password" autocomplete="current-password" />
+              </div>
+              <button type="submit" class="primary-action login-btn">Establish Connection</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 2. Games Hub Screen -->
+        <section id="games-hub" class="games-hub hidden" aria-label="Neon Arcade Hub">
+          <div class="hub-top">
+            <div class="profile-container">
+              <button id="hub-profile-btn" class="profile-pic-btn" type="button" aria-expanded="false">
+                <img class="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2320d6c4'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Profile" />
+              </button>
+              <div id="hub-profile-dropdown" class="profile-dropdown hidden">
+                <p class="dropdown-username"><span class="user-display-name">Player One</span></p>
+                <p class="dropdown-plan">Tier: <strong class="user-tier-label">Free</strong></p>
+                <p class="dropdown-rank">Rank: <strong class="user-rank-label">Rookie</strong></p>
+                <hr />
+                <button type="button" class="logout-btn">Disconnect</button>
+              </div>
+            </div>
+          </div>
+          
+          <header class="hub-header">
+            <h1 class="neon-title-small">Neon Arcade</h1>
+            <p class="tagline">Premium Retro Game Center. Made in Philippines.</p>
+          </header>
+          
+          <div class="games-grid">
+            <article class="game-card active" id="game-card-dodge">
+              <div class="game-card-glow"></div>
+              <div class="game-card-content">
+                <img src="neon-dodge-icon.png" alt="Neon Dodge" class="game-card-icon" />
+                <span class="badge active-badge">Playable</span>
+                <h3>Neon Dodge</h3>
+                <p>Control a glowing blue neon ball. Avoid red drones, collect cyan cores. Neon-infused survival action!</p>
+                <button type="button" class="primary-action launch-game-btn" id="launch-neon-dodge">Launch Game</button>
+              </div>
+            </article>
+            
+            <article class="game-card locked">
+              <div class="game-card-content">
+                <span class="badge locked-badge">Coming Soon</span>
+                <h3>Neon Shooter</h3>
+                <p>Tactical shooter in a wireframe universe. Dodge lasers and blast incoming waves of code drones.</p>
+                <button type="button" disabled>Locked 🔒</button>
+              </div>
+            </article>
+            
+            <article class="game-card locked">
+              <div class="game-card-content">
+                <span class="badge locked-badge">Coming Soon</span>
+                <h3>Neon Runner</h3>
+                <p>Jump, slide and accelerate through retrogrids and synthwave obstacles on a high-speed highway.</p>
+                <button type="button" disabled>Locked 🔒</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3. Neon Dodge Lobby / Play Screen -->
+        <section id="lobby-screen" class="lobby-screen hidden" aria-label="Neon Dodge Lobby">
+          <header class="lobby-top">
+            <button id="lobby-back-to-hub" type="button" class="back-btn">&larr; Back to Hub</button>
+            <div class="lobby-plan-info">
+              <div class="lobby-shards-display" style="display: flex; align-items: center; gap: 6px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 6px; padding: 4px 10px; font-weight: 800; font-size: 0.9rem; color: #00e5ff; text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);">
+                <span>💎</span> <span id="lobby-shards">0</span>
+              </div>
+              <span class="current-plan">Started as <strong id="lobby-plan">Free</strong><span id="lobby-plan-master-emblem" class="master-emblem hidden" style="margin-left: 4px; filter: drop-shadow(0 0 5px rgba(223,183,48,0.8));">⚜️</span></span>
+              <button id="subscription-button" type="button" aria-expanded="false">Subscription</button>
+              
+              <div class="profile-container">
+                <button id="lobby-profile-btn" class="profile-pic-btn" type="button" aria-expanded="false">
+                  <img class="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2320d6c4'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Profile" />
+                </button>
+                <div id="lobby-profile-dropdown" class="profile-dropdown hidden">
+                  <p class="dropdown-username"><span class="user-display-name">Player One</span></p>
+                  <p class="dropdown-plan">Tier: <strong class="user-tier-label">Free</strong><span id="dropdown-plan-master-emblem" class="master-emblem hidden" style="margin-left: 4px; filter: drop-shadow(0 0 5px rgba(223,183,48,0.8));">⚜️</span></p>
+                  <p class="dropdown-rank">Rank: <strong class="user-rank-label">Rookie</strong></p>
+                  <p class="dropdown-shards">Shards: <strong class="user-shards-label" style="color: #00e5ff;">0</strong></p>
+                  <hr />
+                  <button type="button" class="logout-btn">Disconnect</button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div class="chase-scene" aria-hidden="true">
+            <span class="neon-tail neon-tail-blue"></span>
+            <span class="neon-tail neon-tail-red"></span>
+            <span class="neon-ball neon-ball-blue"></span>
+            <span class="neon-ball neon-ball-red"></span>
+          </div>
+
+          <div class="lobby-content">
+            <span class="approved">App Approved</span>
+            <h1 class="neon-title">Neon Dodge</h1>
+            <div class="made-badge">Made in Philippines</div>
+            <p class="tagline">A glowing blue neon ball racing away from a red neon chase.</p>
+
+            <!-- Equipped Skin Preview -->
+            <div id="equipped-skin-preview" class="equipped-skin-preview" style="margin: 0 auto 24px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <span class="label" style="font-size: 0.8rem; text-shadow: 0 0 8px rgba(32, 214, 196, 0.25);">Current Equipped Ball</span>
+              <div class="equipped-skin-card" style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: rgba(17, 24, 30, 0.8); border: 1px solid rgba(32, 214, 196, 0.35); border-radius: 12px; box-shadow: 0 0 20px rgba(32, 214, 196, 0.15); backdrop-filter: blur(8px); width: min(340px, 90%); box-sizing: border-box; transition: all 0.3s ease;">
+                <img id="equipped-skin-img" src="skin_default.png" alt="Equipped Skin" style="width: 50px; height: 50px; border-radius: 10px; border: 2px solid #20d6c4; object-fit: cover; box-shadow: 0 0 10px rgba(32, 214, 196, 0.3);">
+                <div style="text-align: left; overflow: hidden; flex: 1;">
+                  <strong id="equipped-skin-name" style="font-size: 1.1rem; color: #fff; font-weight: 800; display: block; line-height: 1.2; text-shadow: 0 0 10px rgba(255,255,255,0.25);">Default Neon</strong>
+                  <span id="equipped-skin-desc" style="font-size: 0.75rem; color: #aab4be; display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">The classic glowing blue neon sphere.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lobby Main Controls -->
+            <div id="lobby-main-menu" class="lobby-main-menu">
+              <button id="btn-show-levels" type="button" class="primary-action menu-btn">
+                <span class="btn-icon">🎮</span> Play Levels
+              </button>
+              <button id="btn-show-leaderboard" type="button" class="menu-btn">
+                <span class="btn-icon">🏆</span> Leaderboard
+              </button>
+              <button id="btn-show-shop" type="button" class="menu-btn">
+                <span class="btn-icon">🛒</span> Skin Shop
+              </button>
+              <button id="btn-show-ranks" type="button" class="menu-btn">
+                <span class="btn-icon">🌟</span> Ranks Guide
+              </button>
+              <button id="btn-show-settings" type="button" class="menu-btn">
+                <span class="btn-icon">⚙️</span> Settings
+              </button>
+              <button id="btn-quick-play" type="button" class="quick-play-btn">
+                Quick Play (Level <span id="quick-play-level">1</span>)
+              </button>
+            </div>
+
+            <!-- Levels Sub-Panel -->
+            <section id="lobby-levels-panel" class="lobby-sub-panel hidden" aria-label="Neon Dodge Level Selector">
+              <div class="panel-header">
+                <h2>Select Level</h2>
+                <button id="btn-close-levels" type="button" class="close-btn">&times;</button>
+              </div>
+              
+              <div class="difficulty-row">
+                <span>Select Level <strong id="difficulty-label">1</strong></span>
+                <div id="difficulty-buttons" class="difficulty-buttons" aria-label="Difficulty level">
+                  <button type="button" data-level="1" aria-pressed="true">1</button>
+                  <button type="button" data-level="2" aria-pressed="false">2</button>
+                  <button type="button" data-level="3" aria-pressed="false">3</button>
+                  <button type="button" data-level="4" aria-pressed="false">4</button>
+                  <button type="button" data-level="5" aria-pressed="false">5</button>
+                  <button type="button" data-level="6" aria-pressed="false">6</button>
+                  <button type="button" data-level="7" aria-pressed="false">7</button>
+                  <button type="button" data-level="8" aria-pressed="false">8</button>
+                  <button type="button" data-level="9" aria-pressed="false">9</button>
+                  <button type="button" data-level="10" aria-pressed="false">10</button>
+                </div>
+                <div class="level-stats">
+                  <span>Target Score: <strong id="target-score">500</strong></span>
+                </div>
+                <button id="start-game" type="button" class="start-action">Start Run</button>
+              </div>
+            </section>
+
+            <!-- Leaderboard Sub-Panel -->
+            <section id="lobby-leaderboard-panel" class="lobby-sub-panel hidden" aria-label="Neon Dodge Leaderboard">
+              <div class="panel-header">
+                <h2>Global Rankings</h2>
+                <button id="btn-close-leaderboard" type="button" class="close-btn">&times;</button>
+              </div>
+              <div class="leaderboard-content">
+                <ul id="leaderboard-list" class="leaderboard-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+            </section>
+
+            <!-- Ranks Sub-Panel -->
+            <section id="lobby-ranks-panel" class="lobby-sub-panel hidden" aria-label="Ranks Guide">
+              <div class="panel-header">
+                <h2>Rank Requirements</h2>
+                <button id="btn-close-ranks" type="button" class="close-btn">&times;</button>
+              </div>
+              <div class="ranks-content">
+                <ul class="ranks-list">
+                  <li><span class="rank-icon">⭐</span> <strong>Rookie Neon</strong> <span class="rank-score">0+ pts</span></li>
+                  <li><span class="rank-icon">🥉</span> <strong class="rank-veteran">Veteran Neon</strong> <span class="rank-score">1000+ pts</span></li>
+                  <li><span class="rank-icon">🥈</span> <strong class="rank-pro">Pro Neon</strong> <span class="rank-score">3000+ pts</span></li>
+                  <li><span class="rank-icon">🥇</span> <strong class="rank-master">Master Neon</strong> <span class="rank-score">6000+ pts</span></li>
+                  <li><span class="rank-icon">💎</span> <strong class="rank-grandmaster">Grand Master Neon</strong> <span class="rank-score">10000+ pts</span></li>
+                  <li><span class="rank-icon">👑</span> <strong class="rank-legendary">Legendary Neon</strong> <span class="rank-score">20000+ pts</span></li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Settings Sub-Panel -->
+            <section id="lobby-settings-panel" class="lobby-sub-panel hidden" aria-label="Neon Dodge Settings">
+              <div class="panel-header">
+                <h2>Game Settings</h2>
+                <button id="btn-close-settings" type="button" class="close-btn">&times;</button>
+              </div>
+              
+              <div class="settings-content">
+                <div class="settings-row">
+                  <span class="settings-label">Music & Sound FX</span>
+                  <button id="lobby-music" type="button" class="music-action" aria-pressed="false">Neon Dodge Music</button>
+                </div>
+                
+                <div class="settings-row">
+                  <span class="settings-label">Custom Tail Color</span>
+                  <button id="btn-open-tail-customization" type="button" class="menu-btn small-btn" style="width: auto; padding: 8px 16px; font-size: 0.95rem; margin: 0;">Customize Tail</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Tail Customization Sub-Panel -->
+            <section id="lobby-tail-panel" class="lobby-sub-panel hidden" aria-label="Tail Customization">
+              <div class="panel-header">
+                <h2>Tail Color Customization</h2>
+                <button id="btn-close-tail" type="button" class="close-btn">&times;</button>
+              </div>
+              <div class="tail-customization-content" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <!-- Preview Area -->
+                <div class="tail-preview-container" style="flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); padding: 15px; height: 180px;">
+                  <span class="settings-label" style="margin-bottom: 8px; font-size: 0.9rem;">Tail Preview</span>
+                  <canvas id="tail-preview-canvas" width="220" height="120" style="background: #020b0d; border-radius: 6px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);"></canvas>
+                </div>
+                
+                <!-- Color Swatches -->
+                <div class="tail-colors-container" style="flex: 1.2; min-width: 240px; display: flex; flex-direction: column; gap: 12px;">
+                  <span class="settings-label" style="font-size: 0.9rem;">Select Neon Trail Color</span>
+                  <div id="tail-color-swatches" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+                    <button type="button" class="swatch-btn active" data-color="#20d6c4" style="background: #20d6c4;" title="Neon Blue"></button>
+                    <button type="button" class="swatch-btn" data-color="#7cff9b" style="background: #7cff9b;" title="Neon Green"></button>
+                    <button type="button" class="swatch-btn" data-color="#ff5b65" style="background: #ff5b65;" title="Neon Red"></button>
+                    <button type="button" class="swatch-btn" data-color="#ffea00" style="background: #ffea00;" title="Neon Yellow"></button>
+                    <button type="button" class="swatch-btn" data-color="#d500f9" style="background: #d500f9;" title="Neon Purple"></button>
+                    <button type="button" class="swatch-btn" data-color="#ff6d00" style="background: #ff6d00;" title="Neon Orange"></button>
+                    <button type="button" class="swatch-btn" data-color="#ff1744" style="background: #ff1744;" title="Neon Pink"></button>
+                    <button type="button" class="swatch-btn" data-color="#ffffff" style="background: #ffffff;" title="Pure White"></button>
+                    <button type="button" class="swatch-btn" data-color="#00e5ff" style="background: #00e5ff;" title="Neon Cyan"></button>
+                    <button type="button" class="swatch-btn" data-color="#aeea00" style="background: #aeea00;" title="Neon Lime"></button>
+                    <button type="button" class="swatch-btn" data-color="#ffd600" style="background: #ffd600;" title="Neon Gold"></button>
+                    <button type="button" class="swatch-btn" data-color="#2979ff" style="background: #2979ff;" title="Deep Blue"></button>
+                    <button type="button" class="swatch-btn" data-color="#f50057" style="background: #f50057;" title="Hot Pink"></button>
+                    <button type="button" class="swatch-btn" data-color="#00e676" style="background: #00e676;" title="Bright Green"></button>
+                    <button type="button" class="swatch-btn" data-color="#ffc400" style="background: #ffc400;" title="Neon Amber"></button>
+                    <button type="button" class="swatch-btn" data-color="#00bfa5" style="background: #00bfa5;" title="Neon Teal"></button>
+                    <button type="button" class="swatch-btn" data-color="#ff4081" style="background: #ff4081;" title="Neon Rose"></button>
+                    <button type="button" class="swatch-btn" data-color="#3d5afe" style="background: #3d5afe;" title="Neon Indigo"></button>
+                    <button type="button" class="swatch-btn" data-color="#ff3d00" style="background: #ff3d00;" title="Neon Deep Orange"></button>
+                    <label style="display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; border: 2px dashed rgba(255,255,255,0.3); background: rgba(0,0,0,0.3); cursor: pointer; position: relative;" title="Custom Color Picker">
+                      <span style="font-size: 1.2rem; pointer-events: none;">🎨</span>
+                      <input type="color" id="tail-custom-picker" value="#20d6c4" style="position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer;">
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Skin Shop Sub-Panel -->
+            <section id="lobby-shop-panel" class="lobby-sub-panel hidden" style="width: min(720px, 100%);" aria-label="Skin Shop">
+              <div class="panel-header">
+                <h2>Neon Ball Shop</h2>
+                <button id="btn-close-shop" type="button" class="close-btn">&times;</button>
+              </div>
+              
+              <div class="shop-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+                <!-- 1. Default Neon Ball -->
+                <div class="skin-card selected" data-skin="default">
+                  <span class="skin-badge standard-badge">Standard</span>
+                  <img src="skin_default.png" alt="Default Skin" style="box-shadow: 0 0 15px rgba(32, 214, 196, 0.4);">
+                  <h3>Default Neon</h3>
+                  <p>The classic glowing blue neon sphere.</p>
+                  <button class="menu-btn select-skin-btn primary-action" data-skin="default">Selected</button>
+                </div>
+
+                <!-- 2. Neon Star -->
+                <div class="skin-card" data-skin="star">
+                  <span class="skin-badge master-badge">Master</span>
+                  <img src="skin_star.png" alt="Star Skin" style="box-shadow: 0 0 15px rgba(255, 214, 0, 0.25);">
+                  <h3>Neon Star</h3>
+                  <p>A glowing golden 5-point cosmic star.</p>
+                  <button class="menu-btn select-skin-btn" data-skin="star">Equip</button>
+                </div>
+
+                <!-- 3. Volcanic Rock -->
+                <div class="skin-card" data-skin="volcanic">
+                  <span class="skin-badge pro-badge">Pro (Score 5,000)</span>
+                  <img src="skin_volcanic.png" alt="Volcanic Skin" style="box-shadow: 0 0 15px rgba(255, 91, 101, 0.25);">
+                  <h3>Volcanic Rock</h3>
+                  <p>Molten lava fractures over solid obsidian.</p>
+                  <button class="menu-btn select-skin-btn" data-skin="volcanic">Equip</button>
+                </div>
+
+                <!-- 4. Planet Earth -->
+                <div class="skin-card" data-skin="earth">
+                  <span class="skin-badge pro-badge">Pro (Score 2,000)</span>
+                  <img src="skin_earth.png" alt="Earth Skin" style="box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);">
+                  <h3>Planet Earth</h3>
+                  <p>A glowing blueprint of our fragile blue home.</p>
+                  <button class="menu-btn select-skin-btn" data-skin="earth">Equip</button>
+                </div>
+
+                <!-- 5. Sun -->
+                <div class="skin-card" data-skin="sun">
+                  <span class="skin-badge master-badge">Master</span>
+                  <img src="skin_sun.png" alt="Sun Skin" style="box-shadow: 0 0 15px rgba(255, 109, 0, 0.25);">
+                  <h3>The Sun</h3>
+                  <p>Solar corona emitting intense hot fire energy.</p>
+                  <button class="menu-btn select-skin-btn" data-skin="sun">Equip</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Subscription Plans Panel -->
+            <section id="plans-panel" class="subscription-panel hidden" aria-label="Subscription plans">
+              <h2>Subscription Details</h2>
+              <div id="plans" class="plans" aria-label="Subscription options">
+                <article class="plan plan-max" style="border-color: #dfb730; box-shadow: 0 0 25px rgba(223, 183, 48, 0.2); position: relative;">
+                  <div style="position: absolute; top: -10px; right: 15px; background: #dfb730; color: #071216; padding: 2px 10px; border-radius: 10px; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 0 0 10px rgba(223, 183, 48, 0.4);">Master</div>
+                  <h3>Max Plan</h3>
+                  <strong class="price">₱1,329.00 <span>Per Month</span></strong>
+                  <button id="buy-max" type="button" class="primary-action" style="background: linear-gradient(135deg, #dfb730, #ffea00); color: #071216; border: none; box-shadow: 0 0 15px rgba(255, 234, 0, 0.4); font-weight: 900;">Start Max Now</button>
+                  <ul>
+                    <li>No ads</li>
+                    <li>Premium Revival Package (500 Cores)</li>
+                    <li>The Master's Workshop (Exclusive Skins)</li>
+                    <li>Permanent 1.5x Neon Shard Multiplier</li>
+                    <li>Restart Button</li>
+                  </ul>
+                </article>
+
+                <article class="plan plan-pro">
+                  <h3>Neon Pro</h3>
+                  <strong class="price">₱599.00 <span>Per Month</span></strong>
+                  <p class="trial">Free trial, then ₱999.00</p>
+                  <button id="buy-pro" type="button">Start Pro Trial</button>
+                  <ul>
+                    <li>No ads</li>
+                    <li>3 revives per day</li>
+                    <li>1x revive speed</li>
+                    <li>Customizable Neon Tail</li>
+                  </ul>
+                </article>
+
+                <article class="plan">
+                  <h3>Neon Free</h3>
+                  <strong class="price">₱0.00</strong>
+                  <button id="play-free" type="button">Play Free</button>
+                  <ul>
+                    <li>With ads</li>
+                    <li>3 revives</li>
+                    <li>1x Customizable Neon Tail</li>
+                    <li>No Restart Button</li>
+                  </ul>
+                </article>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 4. Gameplay Screen -->
+        <main class="shell hidden">
+          <section class="hud" aria-label="Game status">
+            <div id="score-container" class="score-container">
+              <span class="label">Score</span>
+              <strong id="score">0</strong>
+              <span id="boost-label" class="boost-label hidden">🔥 BOOST</span>
+            </div>
+            <div>
+              <span class="label">Best</span>
+              <strong id="best">0</strong>
+            </div>
+            <div>
+              <span class="label">Shards</span>
+              <strong id="hud-shards" style="color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.4);">0</strong>
+            </div>
+            <div>
+              <span class="label">Plan</span>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                <strong id="plan">Free</strong>
+                <span id="hud-plan-master-emblem" class="master-emblem hidden" style="filter: drop-shadow(0 0 5px rgba(223,183,48,0.8));">⚜️</span>
+              </div>
+            </div>
+            <div>
+              <span class="label">Revives</span>
+              <strong id="revives">3</strong>
+            </div>
+            <div>
+              <span class="label">Level</span>
+              <strong id="level">1</strong>
+            </div>
+            <div id="hud-rank-container" class="hud-rank-badge rank-rookie">
+              <span class="label" style="font-size: 0.65rem; margin-bottom: 2px;">Rank</span>
+              <div style="display: flex; align-items: center; gap: 5px; justify-content: center;">
+                <span id="hud-rank-icon" style="font-size: 1.2rem; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));">🟢</span>
+                <strong id="hud-rank" style="font-size: 0.95rem; font-weight: 700; margin: 0; display: inline-block;">Rookie</strong>
+              </div>
+            </div>
+            <div>
+              <span class="label">Target</span>
+              <strong id="target-score-hud">500</strong>
+            </div>
+            <div>
+              <span class="label">Timer</span>
+              <strong id="timer-display" class="hud-timer">5:00</strong>
+            </div>
+            <button id="music" type="button" aria-pressed="false">Music</button>
+            <label class="tail-control">
+              <span class="label">Tail</span>
+              <select id="tail-color">
+                <option value="#20d6c4">Blue</option>
+                <option value="#ffffff">White</option>
+                <option value="#7cff9b">Green</option>
+                <option value="#ff5b65">Red</option>
+              </select>
+            </label>
+            <button id="home-button" type="button">Home</button>
+            <button id="restart" type="button">Restart</button>
+          </section>
+
+          <section class="game-stage">
+            <canvas id="game" width="900" height="560" aria-label="Neon Dodge game area"></canvas>
+            
+            <!-- Countdown Overlay -->
+            <div id="countdown-overlay" class="countdown-overlay hidden" aria-hidden="true">
+              <span id="countdown-text" class="countdown-text">3</span>
+            </div>
+
+            <!-- Rank Up Overlay -->
+            <div id="rank-up-overlay" class="rank-up-overlay hidden" aria-hidden="true">
+              <div class="rank-up-burst"></div>
+              <h2>RANK UP!</h2>
+              <p>You are now a <strong id="new-rank-name">Veteran Neon</strong>!</p>
+              <div id="new-rank-icon" class="new-rank-icon"></div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <!-- Call of Duty Style Game Over Menu -->
+            <div id="game-over" class="game-over cod-game-over hidden" aria-label="Game over menu">
+              <div class="cod-cinematic-bar top"></div>
+              <div class="cod-container">
+                <span class="cod-diagnostic-header">STATUS: DECEASED</span>
+                <h2 class="cod-title-failed">MISSION FAILED</h2>
+                
+                <div class="cod-divider-line"></div>
+                
+                <div class="cod-telemetry-panel">
+                  <p id="game-over-cause" class="cod-cause-text">DIAGNOSTIC: MULTIPLE COLLISION TRAUMA DETECTED</p>
+                  <p class="cod-stats-line">
+                    SCORE: <strong id="cod-score-val" style="color: #ff5b65; font-size: 1.2rem; font-family: monospace;">0</strong> 
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    WARP PHASE: <strong id="cod-level-val" style="color: #fff; font-size: 1.2rem; font-family: monospace;">1</strong>
+                  </p>
+                </div>
+                
+                <div class="game-over-actions cod-actions">
+                  <button id="retry-game" type="button" class="primary-action cod-btn">Start New Run</button>
+                  <button id="game-over-restart" type="button" class="cod-btn">Restart Level</button>
+                  <button id="game-over-home" type="button" class="cod-btn">Return to Lobby</button>
+                </div>
+              </div>
+              <div class="cod-cinematic-bar bottom"></div>
+            </div>
+
+            <!-- Level Complete Overlay -->
+            <div id="level-complete" class="level-complete hidden" aria-label="Level complete menu">
+              <span class="approved font-glow-blue">Mission Succeeded</span>
+              <h2>Level Complete!</h2>
+              <p>You survived the onslaught! Preparing next warp drive phase...</p>
+              <div class="next-level-countdown">
+                Warping to Level <span id="next-level-val">2</span> in <span id="next-level-timer">3</span>s
+              </div>
+            </div>
+
+            <!-- Tutorial Overlay (Skippable) -->
+            <div id="tutorial-overlay" class="tutorial-overlay hidden" aria-label="Tutorial screen">
+              <div class="tutorial-box">
+                <span class="approved">Interactive Training</span>
+                <h2>How to Play</h2>
+                
+                <div class="tutorial-steps">
+                  <div class="tutorial-step">
+                    <div class="step-icon keys-anim">
+                      <span class="tut-key">W</span>
+                      <div class="keys-row">
+                        <span class="tut-key">A</span><span class="tut-key">S</span><span class="tut-key">D</span>
+                      </div>
+                    </div>
+                    <p>Move your glowing core using <strong>WASD</strong> or <strong>Arrow keys</strong>.</p>
+                  </div>
+                  <div class="tutorial-step">
+                    <div class="step-icon core-anim">
+                      <span class="glow-core"></span>
+                    </div>
+                    <p>Collect <strong>Cyan Cores</strong> to gain points and increase score.</p>
+                  </div>
+                  <div class="tutorial-step">
+                    <div class="step-icon drone-anim">
+                      <span class="glow-drone"></span>
+                    </div>
+                    <p>Avoid colliding with <strong>Red Drones</strong>. Drones deduct revives!</p>
+                  </div>
+                </div>
+                
+                <div class="tutorial-actions">
+                  <button id="skip-tutorial" type="button" class="primary-action">Launch Mission</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div id="ad-banner" class="ad-banner" role="status">Ad: Want a customizable tail? Reach Max now!</div>
+          <div id="joystick-container" class="joystick-container" aria-label="Mobile controls">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+          <p class="hint">Move with keys or Touch Joystick. Avoid red drones. Collect cyan cores.</p>
+        </main>
+      </div>
+    </div>
+
+    <div id="ad-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div>
+        <span class="approved">Sponsored</span>
+        <h2 id="ad-title">Want a customizable tail?</h2>
+        <p id="ad-copy">Reach Max now!</p>
+        <button id="close-ad" type="button">Continue</button>
+      </div>
+    </div>
+
+    <!-- App Close Dialog Confirmation Modal -->
+    <div id="close-dialog" class="ad-modal hidden" role="dialog" aria-modal="true" aria-label="Exit Application">
+      <div>
+        <span class="approved">Exit Connection</span>
+        <h2>Close Application?</h2>
+        <p>Are you sure you want to terminate the arcade interface?</p>
+        <div class="dialog-actions" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+          <button id="confirm-close" type="button" class="primary-action" style="background:#ff5b65; border-color:#ff5b65; color:#fff;">Terminate</button>
+          <button id="cancel-close" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating AI Problem Solver Chat Widget -->
+    <button id="ai-chat-btn" class="ai-chat-btn" type="button" title="Launch Neon AI Solver">
+      <span class="chat-icon">💬</span>
+      <span class="chat-pulse"></span>
+    </button>
+
+    <div id="ai-chat-panel" class="ai-chat-panel hidden" role="dialog" aria-label="Neon AI Problem Solver">
+      <div class="chat-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="chat-ai-avatar">🤖</span>
+          <div style="text-align:left;">
+            <h3>Neon Solver AI</h3>
+            <span class="chat-status"><span class="status-dot"></span> Active</span>
+          </div>
+        </div>
+        <button id="btn-close-chat" type="button" class="close-btn" style="border:none; background:none; font-size:1.5rem; color:#fff; cursor:pointer; line-height:1; height:auto; min-height:unset; margin:0; padding:0;">&times;</button>
+      </div>
+      
+      <div id="chat-messages" class="chat-messages">
+        <div class="message message-ai">
+          <p>Greetings, Program! I am the <strong>Neon Solver AI</strong>. How can I assist you with your Neon Dodge strategy, rank progression, or subscription features today?</p>
+        </div>
+      </div>
+      
+      <form id="chat-form" class="chat-form">
+        <input type="text" id="chat-input" placeholder="Ask a question..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">Send</button>
+      </form>
+    </div>
+
+    <script src="game.js"></script>
+  </body>
+</html>
